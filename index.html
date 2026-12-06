@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الاختبارات – غلوج يوسف</title>
+<meta name="description" content="منصة الاختبارات للأستاذ غلوج يوسف — استوديو توليد الاختبارات، بنك الاختبارات، التوليد الجماعي، المسابقات، ومساعد Gemini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface2:#eef1f7; --text:#16213a; --muted:#5b6b85;
+  --border:#dfe5ef; --accent:#0e7490; --accent2:#0d9488; --accent-soft:#e0f2f7;
+  --gold:#b45309; --danger:#dc2626; --ok:#15803d; --shadow:0 8px 30px rgba(15,40,70,.10);
+  --radius:16px;
+}
+[data-theme="dark"]{
+  --bg:#0d1526; --surface:#16223a; --surface2:#1d2c49; --text:#e8eef7; --muted:#9fb0c8;
+  --border:#2a3a58; --accent:#22d3ee; --accent2:#2dd4bf; --accent-soft:#12303d;
+  --gold:#fbbf24; --danger:#f87171; --ok:#4ade80; --shadow:0 8px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font-family:inherit;font-size:1rem;color:var(--text)}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{cursor:pointer}
+h1,h2,h3{margin:0}
+svg.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
+svg.ic.sm{width:16px;height:16px}
+svg.ic.lg{width:28px;height:28px}
+/* ---------- Auth gate ---------- */
+#auth-gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e7490,#0d9488 55%,#155e75);padding:16px}
+.auth-card{background:#fff;color:#16213a;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-width:440px;width:100%;padding:28px 24px;text-align:center}
+.auth-card h1{font-size:1.5rem;font-weight:900}
+.auth-card p{color:#5b6b85;margin:6px 0 18px}
+.auth-card .logo-badge{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#0e7490,#0d9488);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#fff}
+.auth-card input{margin-bottom:10px;text-align:right}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid #dfe5ef;background:#eef1f7;font-weight:700;color:#16213a}
+.tabs button.on{background:#0e7490;color:#fff;border-color:#0e7490}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:none;border-radius:12px;padding:11px 18px;font-weight:800;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(14,116,144,.35)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--surface2);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+.btn.danger{background:var(--danger)}
+.btn.ok{background:var(--ok)}
+.btn.gold{background:var(--gold)}
+.btn.sm{padding:7px 12px;font-size:.9rem;border-radius:9px}
+.btn.block{width:100%}
+.linklike{background:none;border:none;color:var(--accent);font-weight:700;text-decoration:underline;padding:4px}
+/* ---------- App shell ---------- */
+#app{display:none;min-height:100vh}
+header.appbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.15rem}
+.brand .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0e7490,#0d9488);display:flex;align-items:center;justify-content:center;color:#fff}
+.appbar .spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.9rem}
+.iconbtn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+nav.side{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;height:fit-content;position:sticky;top:76px;box-shadow:var(--shadow)}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:none;padding:12px 12px;border-radius:11px;font-weight:800;color:var(--text);margin-bottom:4px}
+nav.side button:hover{background:var(--surface2)}
+nav.side button.on{background:var(--accent-soft);color:var(--accent)}
+nav.side .sec{font-size:.8rem;color:var(--muted);font-weight:800;padding:10px 12px 4px}
+main{min-width:0}
+section.page{display:none}
+section.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:1.2rem;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+label.lbl{display:block;font-weight:800;font-size:.9rem;margin:0 0 5px}
+.field{margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1;min-width:140px}
+.stat{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat b{font-size:2rem;display:block;line-height:1.1}
+.stat span{opacity:.9;font-weight:700}
+.stat.alt{background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.stat.alt2{background:linear-gradient(135deg,#b45309,#dc2626)}
+.stat.alt3{background:linear-gradient(135deg,#0f766e,#059669)}
+.badge{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:800}
+.badge.gold{background:#fef3c7;color:#92400e}
+[data-theme="dark"] .badge.gold{background:#3a2a05;color:#fbbf24}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:var(--surface)}
+.list-item .grow{flex:1;min-width:0}
+.list-item .t{font-weight:800}
+.list-item .m{color:var(--muted);font-size:.88rem}
+table.tbl{width:100%;border-collapse:collapse}
+table.tbl th,table.tbl td{border:1px solid var(--border);padding:8px 10px;text-align:right}
+table.tbl th{background:var(--surface2);font-weight:800}
+.ex-card{border:2px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--surface)}
+.ex-card .ex-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ex-card .ex-head .n{background:var(--accent);color:#fff;border-radius:10px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900;padding:0 8px}
+.q-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}
+.q-row input{flex:1}
+.q-row .pts{width:86px;flex:none}
+/* ---------- A4 preview ---------- */
+.preview-wrap{display:flex;justify-content:center;overflow:auto;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.a4{width:210mm;min-height:297mm;background:#fff;color:#111;padding:16mm 15mm 14mm;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13.5px;line-height:1.7;flex:none;transform-origin:top center}
+.a4 .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #0e7490;padding-bottom:8px;margin-bottom:6px}
+.a4 .ph .r,.a4 .ph .l{font-size:11.5px;font-weight:700;color:#333;text-align:center;line-height:1.5}
+.a4 h1.pt{font-size:20px;text-align:center;margin:8px 0 2px;color:#0e7490}
+.a4 .meta{text-align:center;font-size:12.5px;color:#333;margin-bottom:10px}
+.a4 .pinfo{display:flex;justify-content:space-between;font-size:12px;border:1px solid #999;border-radius:6px;padding:5px 10px;margin-bottom:12px}
+.a4 .ex{margin-bottom:14px}
+.a4 .ex h3{font-size:14.5px;border-bottom:1px solid #bbb;padding-bottom:3px;margin-bottom:6px}
+.a4 .ex .inst{font-weight:700;margin-bottom:5px}
+.a4 .ex .qq{margin:2px 0}
+.a4 .ex .pts{float:left;color:#0e7490;font-weight:800}
+.a4 .pf{margin-top:18px;border-top:1.5px solid #0e7490;padding-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:#444}
+.a4 .ans-line{border-bottom:1px dotted #999;height:22px;margin:4px 0}
+.a4 .box{border:1px solid #999;border-radius:6px;min-height:60px;padding:6px;margin:6px 0}
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #print-area,#print-area *{visibility:visible}
+  #print-area{position:absolute;inset:0}
+  .a4{box-shadow:none;margin:0;width:210mm;min-height:auto}
+  .a4.a5{width:148mm;min-height:210mm}
+  @page{size:A4;margin:0}
+  @page a5{size:A5;margin:0}
+}
+/* contest */
+.theme-pick{display:flex;gap:10px;flex-wrap:wrap}
+.theme-pick button{width:52px;height:52px;border-radius:14px;border:3px solid transparent}
+.theme-pick button.on{border-color:var(--text)}
+.timer-big{font-size:3.2rem;font-weight:900;text-align:center;line-height:1}
+.qbox{font-size:1.3rem;font-weight:800;text-align:center;padding:18px 8px}
+.opt{display:block;width:100%;text-align:right;padding:13px 16px;border:2px solid var(--border);border-radius:12px;background:var(--surface);font-weight:700;margin-bottom:10px}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:#dcfce7;color:#14532d}
+.opt.wrong{border-color:var(--danger);background:#fee2e2;color:#7f1d1d}
+[data-theme="dark"] .opt.right{background:#052e16;color:#bbf7d0}
+[data-theme="dark"] .opt.wrong{background:#450a0a;color:#fecaca}
+.progress{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+footer.appfooter{text-align:center;color:var(--muted);font-size:.85rem;padding:18px 12px 26px;font-weight:700}
+.toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#111827;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:150;padding:16px}
+.modal.open{display:flex}
+.modal .box{background:var(--surface);border-radius:18px;max-width:640px;width:100%;padding:20px;max-height:88vh;overflow:auto}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-weight:700}
+.kbd{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 7px;font-size:.85rem}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:static;display:flex;overflow-x:auto;gap:4px;padding:8px}
+  nav.side button{width:auto;white-space:nowrap}
+  nav.side .sec{display:none}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3,.g2{grid-template-columns:1fr}
+  .a4{transform:scale(.62)}
+  .preview-wrap{padding:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== شاشة الدخول ======== -->
+<div id="auth-gate">
+  <div class="auth-card">
+    <div class="logo-badge"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+    <h1>منصة الاختبارات</h1>
+    <p>الأستاذ غلوج يوسف — ناظر التعليم الابتدائي<br>مدرسة 08 ماي 45 أولاد رشاش — ولاية خنشلة</p>
+    <div class="tabs">
+      <button id="tab-login" class="on" onclick="authTab('login')">تسجيل الدخول</button>
+      <button id="tab-register" onclick="authTab('register')">إنشاء حساب</button>
+    </div>
+    <div id="auth-form">
+      <input id="auth-name" type="text" placeholder="الاسم الكامل" style="display:none">
+      <input id="auth-user" type="text" placeholder="اسم المستخدم" autocomplete="username">
+      <input id="auth-pass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+      <button class="btn block" onclick="doAuth()" id="auth-btn">دخول</button>
+      <p style="margin:12px 0 0"><button class="linklike" onclick="guestLogin()">الدخول كضيف بدون حساب</button></p>
+      <p id="auth-msg" style="color:#dc2626;font-weight:700;margin:8px 0 0"></p>
+    </div>
+    <p style="font-size:.8rem;margin-top:14px">الحسابات محفوظة على هذا الجهاز فقط، ولا يوجد أي اشتراك أو دفع.</p>
+  </div>
+</div>
+
+<!-- ======== التطبيق ======== -->
+<div id="app">
+<header class="appbar">
+  <div class="brand"><span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span> منصة الاختبارات</div>
+  <span class="chip" id="account-chip">زائر</span>
+  <div class="spacer"></div>
+  <button class="iconbtn" onclick="toggleTheme()" title="الوضع النهاري / الليلي" id="theme-btn"></button>
+  <button class="iconbtn" onclick="downloadHTML()" title="تنزيل نسخة HTML"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
+  <button class="btn sm ghost" onclick="logout()">خروج</button>
+</header>
+
+<div class="layout">
+<nav class="side" id="side-nav"></nav>
+<main>
+<!-- لوحة القيادة -->
+<section class="page on" id="page-dashboard">
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="stat"><span>اختبارات في البنك</span><b id="st-bank">0</b><span>اختبارًا محفوظًا</span></div>
+    <div class="stat alt"><span>مسابقات منشأة</span><b id="st-contests">0</b><span>مسابقة جاهزة للعب</span></div>
+    <div class="stat alt2"><span>تمارين في الاستوديو</span><b id="st-ex">0</b><span>تمرينًا في الورقة الحالية</span></div>
+    <div class="stat alt3"><span>نسخ احتياطية</span><b id="st-bk">0</b><span>من 20 نسخة داخلية</span></div>
+  </div>
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg> إجراءات سريعة</h2>
+    <p class="sub">ابدأ من هنا: أنشئ اختبارًا جديدًا، أو افتح بنك الاختبارات، أو أطلق مسابقة.</p>
+    <div class="row">
+      <button class="btn" onclick="newExam();go('studio')">اختبار جديد</button>
+      <button class="btn ghost" onclick="go('bank')">بنك الاختبارات</button>
+      <button class="btn ghost" onclick="go('contests')">المسابقات</button>
+      <button class="btn gold" onclick="go('ai')">مساعد Gemini</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> آخر الاختبارات المحفوظة</h2>
+    <div id="dash-recent"></div>
+  </div>
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg> كيف تستعمل المنصة؟</h2>
+    <p class="sub" style="margin:0">1) من «استوديو الاختبارات» اختر قالبًا جاهزًا أو ابدأ من الصفر، وحرّر كل تمرين على حدة.<br>2) راقب المعاينة الحيّة A4 ثم احفظ الاختبار في «بنك الاختبارات».<br>3) للطباعة اختر «طباعة A4» أو «صفحتان في ورقة (A5)» — التحجيم الذكي يمنع الصفحات الفارغة.<br>4) «التوليد الجماعي» يحوّل ملفاتك إلى اختبارات دفعة واحدة، و«المسابقات» للعب الصفي بالمؤقت والثيمات.</p>
+  </div>
+</section>
+
+<!-- الاستوديو -->
+<section class="page" id="page-studio">
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> استوديو توليد الاختبارات</h2>
+    <p class="sub">قوالب جاهزة، تحرير مستقل لكل تمرين، اقتراحات ذكية، وتحكم كامل في عناصر الورقة وقائمة المواد.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn" onclick="newExam()">اختبار جديد</button>
+      <button class="btn ghost" onclick="saveToBank()">حفظ في البنك</button>
+      <button class="btn ghost" onclick="aiReviewExam()">مراجعة بالذكاء الاصطناعي</button>
+      <button class="btn ok" onclick="printExam('a4')">طباعة A4</button>
+      <button class="btn gold" onclick="printExam('a5')">صفحتان في ورقة (A5)</button>
+    </div>
+    <h3 style="margin:4px 0 10px">قوالب جاهزة — اضغط على قالب لتعبئة الورقة</h3>
+    <div class="row" id="templates-row" style="margin-bottom:14px"></div>
+    <div class="grid g2">
+      <div>
+        <div class="field"><label class="lbl">عنوان الاختبار</label><input id="ex-title" oninput="syncExam('title',this.value)" placeholder="مثال: اختبار الفصل الأول في الرياضيات"></div>
+        <div class="row">
+          <div class="field"><label class="lbl">المادة</label><select id="ex-subject" onchange="syncExam('subject',this.value)"></select></div>
+          <div class="field"><label class="lbl">المستوى</label><select id="ex-level" onchange="syncExam('level',this.value)">
+            <option>القسم التحضيري</option><option>السنة الأولى</option><option>السنة الثانية</option><option>السنة الثالثة</option><option>السنة الرابعة</option><option selected>السنة الخامسة</option>
+          </select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label class="lbl">الفصل</label><select id="ex-term" onchange="syncExam('term',this.value)"><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select></div>
+          <div class="field"><label class="lbl">المدة (دقيقة)</label><input id="ex-duration" type="number" min="15" max="180" value="60" oninput="syncExam('duration',this.value)"></div>
+          <div class="field"><label class="lbl">المجموع الكلي (نقطة)</label><input id="ex-total" type="number" min="1" max="40" value="10" oninput="syncExam('total',this.value)"></div>
+        </div>
+        <div class="field"><label class="lbl">تاريخ الاختبار</label><input id="ex-date" type="date" onchange="syncExam('date',this.value)"></div>
+        <div class="grid g2">
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="ex-show-school" checked onchange="syncExam('showSchool',this.checked)" style="width:auto"> إظهار ترويسة المدرسة</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="ex-show-name" checked onchange="syncExam('showName',this.checked)" style="width:auto"> خانة اسم التلميذ(ة)</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="ex-show-points" checked onchange="syncExam('showPoints',this.checked)" style="width:auto"> إظهار النقاط بجانب كل تمرين</label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="ex-show-footer" checked onchange="syncExam('showFooter',this.checked)" style="width:auto"> إظهار التذييل (بالتوفيق)</label>
+        </div>
+        <div class="field"><label class="lbl">تعليمة عامة للورقة (اختياري)</label><input id="ex-note" oninput="syncExam('note',this.value)" placeholder="مثال: أجب عن جميع التمارين بعناية وخط واضح."></div>
+        <div class="field"><label class="lbl">حجم خط الورقة</label>
+          <select id="ex-font" onchange="syncExam('fontSize',this.value)">
+            <option value="12">صغير (12)</option><option value="13.5" selected>متوسط (13.5)</option><option value="15">كبير (15)</option><option value="16.5">كبير جدًا (16.5)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin:0 0 10px">التمارين — كل تمرين يُحرَّر مستقلًا</h3>
+        <div id="exercises-list"></div>
+        <div class="row">
+          <button class="btn" onclick="addExercise()">إضافة تمرين</button>
+          <button class="btn ghost" onclick="aiSuggestExercise()">اقتراح ذكي لتمرين جديد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> معاينة حيّة — ورقة A4</h2>
+    <p class="sub">المعاينة تتحدث فور كل تعديل. عند الطباعة يُقاس ارتفاع الورقة تلقائيًا ويُحجَّم الخط ليملأ الصفحات دون فراغات أو صفحات فارغة.</p>
+    <div class="preview-wrap"><div id="print-area"><div class="a4" id="a4-page"></div></div></div>
+  </div>
+</section>
+
+<!-- بنك الاختبارات -->
+<section class="page" id="page-bank">
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> بنك الاختبارات</h2>
+    <p class="sub">حفظ وتصنيف وبحث في كل الاختبارات المنجزة. اضغط «فتح» لتحميل اختبار في الاستوديو وتعديله.</p>
+    <div class="row">
+      <input id="bank-search" placeholder="ابحث بالعنوان أو المادة..." oninput="renderBank()" style="flex:2">
+      <select id="bank-f-level" onchange="renderBank()"><option value="">كل المستويات</option><option>القسم التحضيري</option><option>السنة الأولى</option><option>السنة الثانية</option><option>السنة الثالثة</option><option>السنة الرابعة</option><option>السنة الخامسة</option></select>
+      <select id="bank-f-subject" onchange="renderBank()"><option value="">كل المواد</option></select>
+      <select id="bank-f-term" onchange="renderBank()"><option value="">كل الفصول</option><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="exportBank()">تصدير البنك (JSON)</button>
+      <button class="btn ghost" onclick="document.getElementById('bank-import').click()">استيراد بنك</button>
+      <input type="file" id="bank-import" accept=".json" style="display:none" onchange="importBank(event)">
+      <span class="chip" id="bank-count"></span>
+    </div>
+  </div>
+  <div id="bank-list"></div>
+</section>
+
+<!-- التوليد الجماعي -->
+<section class="page" id="page-bulk">
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg> التوليد الجماعي</h2>
+    <p class="sub">ارفع ملفاتك دفعة واحدة (ملفات نصية، PDF، Word، ZIP، RAR). الملفات النصية تُقرأ مباشرة ويُستخرج منها المحتوى؛ أما PDF وWord والأرشيفات فتُسجَّل في القائمة مع إمكانية لصق محتواها يدويًا ثم توليد الاختبار منها. بعدها يولَّد لكل ملف اختبار جاهز يُحفظ في البنك.</p>
+    <div class="field"><label class="lbl">اختر الملفات (متعدد)</label><input type="file" id="bulk-files" multiple accept=".txt,.md,.csv,.json,.pdf,.doc,.docx,.zip,.rar,.7z" onchange="handleBulkFiles(event)"></div>
+    <div class="field"><label class="lbl">أو الصق نصًا ليُعامل كملف مصدر</label><textarea id="bulk-paste" rows="3" placeholder="الصق هنا نص الدرس أو الأسئلة..."></textarea></div>
+    <div class="row">
+      <button class="btn" onclick="addPasteSource()">إضافة النص كمصدر</button>
+      <select id="bulk-template" style="flex:1"></select>
+      <button class="btn ok" onclick="generateAllBulk()">توليد الكل وحفظه في البنك</button>
+    </div>
+    <p class="sub" id="bulk-status" style="margin-top:10px"></p>
+  </div>
+  <div class="card"><h2>قائمة المصادر</h2><div id="bulk-list"><div class="empty">لا مصادر بعد — ارفع ملفات أو الصق نصًا.</div></div></div>
+</section>
+
+<!-- المسابقات -->
+<section class="page" id="page-contests">
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> المسابقات</h2>
+    <p class="sub">مسابقات صفية بمؤقت وثيمات ملونة وإحصاءات ونتائج محفوظة على الجهاز.</p>
+    <div class="grid g2">
+      <div class="field"><label class="lbl">عنوان المسابقة</label><input id="ct-title" placeholder="مثال: مسابقة الرياضيات (مثال)"></div>
+      <div class="field"><label class="lbl">المادة</label><select id="ct-subject"></select></div>
+      <div class="field"><label class="lbl">المستوى</label><select id="ct-level"><option>السنة الأولى</option><option>السنة الثانية</option><option>السنة الثالثة</option><option>السنة الرابعة</option><option selected>السنة الخامسة</option></select></div>
+      <div class="field"><label class="lbl">المدة لكل سؤال (ثانية)</label><input id="ct-seconds" type="number" min="5" max="120" value="20"></div>
+    </div>
+    <div class="field"><label class="lbl">ثيم المسابقة</label><div class="theme-pick" id="ct-themes"></div></div>
+    <div class="field"><label class="lbl">الأسئلة — سؤال و4 اختيارات، حدّد الإجابة الصحيحة</label><div id="ct-questions"></div>
+      <div class="row"><button class="btn sm" onclick="addContestQ()">إضافة سؤال</button><button class="btn sm ghost" onclick="aiContestQuestions()">توليد أسئلة بالذكاء الاصطناعي</button></div>
+    </div>
+    <div class="row">
+      <button class="btn ok" onclick="saveContest()">حفظ المسابقة</button>
+      <button class="btn gold" onclick="playContest(currentContestDraft())">تشغيل المسابقة الآن</button>
+    </div>
+  </div>
+  <div class="card" id="play-card" style="display:none">
+    <h2 id="play-title">تشغيل المسابقة</h2>
+    <div class="progress" style="margin:10px 0"><i id="play-bar" style="width:0%"></i></div>
+    <div class="timer-big" id="play-timer">--</div>
+    <p style="text-align:center;color:var(--muted);font-weight:700" id="play-count"></p>
+    <div class="qbox" id="play-q"></div>
+    <div id="play-opts"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" onclick="stopPlay()">إيقاف</button>
+      <button class="btn" id="play-next" onclick="nextPlayQ()" style="display:none">السؤال التالي</button>
+    </div>
+    <div id="play-result"></div>
+  </div>
+  <div class="card">
+    <h2>المسابقات المحفوظة والنتائج</h2>
+    <div id="contests-list"></div>
+  </div>
+</section>
+
+<!-- مساعد Gemini -->
+<section class="page" id="page-ai">
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4c2.5.5 4 2.5 4 5a5 5 0 0 1-2 4 5 5 0 0 1-5 5H9a5 5 0 0 1-5-5 5 5 0 0 1 2-4c0-2.5 1.5-4.5 4-5a4 4 0 0 1 2-4z"/><path d="M12 2v20"/></svg> مساعد Gemini</h2>
+    <p class="sub">توليد اختبارات ومراجعتها واقتراح أسئلة. المفتاح يُحفظ على جهازك فقط ويُرسل في الترويسة <span class="kbd">x-goog-api-key</span> فقط، ولا يُضمَّن أبدًا في النسخ الاحتياطية.</p>
+    <div class="field"><label class="lbl">مفتاح Gemini API (يُحفظ على هذا الجهاز فقط)</label>
+      <div class="row"><input id="ai-key" type="password" placeholder="AIza..." style="flex:2"><button class="btn" onclick="saveAiKey()">حفظ المفتاح</button><button class="btn ghost" onclick="testAiKey()">اختبار الاتصال</button></div>
+      <p class="sub" id="ai-key-status" style="margin-top:6px"></p>
+    </div>
+    <div class="field"><label class="lbl">اطلب من المساعد</label><textarea id="ai-prompt" rows="3" placeholder="مثال: ولّد اختبارًا في الرياضيات للسنة الخامسة حول الكسور، 4 تمارين، المجموع 10 نقاط."></textarea></div>
+    <div class="row">
+      <button class="btn" onclick="aiGenerateExam()">توليد اختبار من الوصف</button>
+      <button class="btn ghost" onclick="aiReviewExam()">مراجعة الاختبار الحالي</button>
+      <button class="btn ghost" onclick="aiSuggestExercise()">اقتراح تمرين</button>
+    </div>
+    <div class="field" style="margin-top:14px"><label class="lbl">رد المساعد</label><div id="ai-out" style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;min-height:90px;white-space:pre-wrap;line-height:1.8">لم يصل رد بعد.</div></div>
+  </div>
+</section>
+
+<!-- الإعدادات -->
+<section class="page" id="page-settings">
+  <div class="card">
+    <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> الإعدادات</h2>
+    <p class="sub">الحساب، قائمة المواد، النسخ الاحتياطية، والبيانات.</p>
+    <div class="field"><label class="lbl">الحساب الحالي</label><p id="settings-account" style="font-weight:800"></p>
+      <div class="row"><button class="btn sm ghost" onclick="changePass()">تغيير كلمة المرور</button><button class="btn sm danger" onclick="logout()">تسجيل الخروج</button></div>
+    </div>
+    <div class="field"><label class="lbl">قائمة المواد (سطر لكل مادة — تظهر في الاستوديو والمسابقات)</label>
+      <textarea id="subjects-list" rows="6"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn sm" onclick="saveSubjects()">حفظ قائمة المواد</button><button class="btn sm ghost" onclick="resetSubjects()">استعادة القائمة الافتراضية</button></div>
+    </div>
+    <div class="field"><label class="lbl">النسخ الاحتياطية الداخلية (آخر 20 نسخة، تُحفظ تلقائيًا)</label>
+      <div id="backup-list"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" onclick="makeBackup(true)">إنشاء نسخة الآن</button>
+        <button class="btn sm ghost" onclick="exportBackup()">تصدير نسخة احتياطية (ملف)</button>
+        <button class="btn sm ghost" onclick="document.getElementById('restore-file').click()">استيراد نسخة احتياطية</button>
+        <input type="file" id="restore-file" accept=".json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </div>
+    <div class="field"><label class="lbl">البيانات</label>
+      <div class="row">
+        <button class="btn sm ghost" onclick="downloadHTML()">تنزيل نسخة HTML من المنصة</button>
+        <button class="btn sm danger" onclick="resetAll()">مسح كل البيانات وإعادة تعيين</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<footer class="appfooter">من إعداد الأستاذ غلوج يوسف ناظر التعليم الابتدائي مدرسة 08 ماي 45 أولاد رشاش ولاية خنشلة جميع الحقوق محفوظة 2026</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box" id="modal-box"></div></div>
+
+<script>
+"use strict";
+/* ================= أدوات ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=> "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS_KEY="ikhtibarat_ghloudj_v1";
+const LS_ACCOUNTS="ikhtibarat_accounts_v1";
+const LS_SESSION="ikhtibarat_session_v1";
+const LS_AIKEY="ikhtibarat_gemini_key_v1";
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2600);}
+function icon(name,cls){const p={
+ dashboard:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ studio:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+ bank:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ bulk:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>',
+ contest:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ ai:'<path d="M12 2a4 4 0 0 1 4 4c2.5.5 4 2.5 4 5a5 5 0 0 1-2 4 5 5 0 0 1-5 5H9a5 5 0 0 1-5-5 5 5 0 0 1 2-4c0-2.5 1.5-4.5 4-5a4 4 0 0 1 2-4z"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+ copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ spark:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'
+ };return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||"")+'</svg>';}
+/* ================= البيانات ================= */
+const DEFAULT_SUBJECTS=["اللغة العربية","الرياضيات","التربية الإسلامية","التربية المدنية","التربية العلمية والتكنولوجية","اللغة الفرنسية","اللغة الإنجليزية","التربية الفنية","التربية الموسيقية","التاريخ والجغرافيا"];
+const TEMPLATES=[
+ {id:"math",name:"رياضيات",subject:"الرياضيات",exercises:[
+   {title:"التمرين الأول: العمليات",inst:"أحسب العمليات التالية:",type:"عمليات",points:3,questions:["425 + 137 = ...","800 − 256 = ...","36 × 7 = ..."]},
+   {title:"التمرين الثاني: الكسور",inst:"أكمل بما يناسب:",type:"إكمال",points:3,questions:["نصف 24 هو ...","ربع 100 هو ...","0,5 = ... / 10"]},
+   {title:"التمرين الثالث: وضعية إدماجية",inst:"اقرأ الوضعية ثم أجب:",type:"وضعية",points:4,questions:["اشترى الأب 5 علب، في كل علبة 12 قلمًا. ما عدد الأقلام كلها؟","إذا كان ثمن القلم الواحد 20 دينارًا، فما ثمن الأقلام كلها؟"]}]},
+ {id:"arabic",name:"لغة عربية",subject:"اللغة العربية",exercises:[
+   {title:"التمرين الأول: فهم النص",inst:"اقرأ النص ثم أجب عن الأسئلة:",type:"فهم",points:4,questions:["ما الفكرة العامة للنص؟","استخرج من النص مرادف كلمة «الشجاعة».","ما رأيك في تصرف البطل؟ علّل إجابتك."]},
+   {title:"التمرين الثاني: الإعراب",inst:"أعرب ما تحته خط:",type:"إعراب",points:3,questions:["كتبَ التلميذُ الدرسَ.","المدرسةُ نظيفةٌ."]},
+   {title:"التمرين الثالث: الإملاء",inst:"اكتب الكلمات التالية كتابة صحيحة:",type:"إملاء",points:3,questions:["الـ...ـم (علم / ألم)","الـ...ـسد (أسد / إسد)"]}]},
+ {id:"islamic",name:"تربية إسلامية",subject:"التربية الإسلامية",exercises:[
+   {title:"التمرين الأول: الحفظ",inst:"أكمل الآيات الكريمة:",type:"حفظ",points:4,questions:["قال الله تعالى: ﴿قُلْ هُوَ اللَّهُ أَحَدٌ (1) ...﴾ أكمل السورة.","أكمل الحديث الشريف: «الطُّهُورُ شَطْرُ الإِيمَانِ ...»"]},
+   {title:"التمرين الثاني: الفهم",inst:"أجب عن الأسئلة التالية:",type:"فهم",points:3,questions:["ما أركان الإسلام الخمسة؟","لماذا نصلي؟"]},
+   {title:"التمرين الثالث: صح أو خطأ",inst:"ضع (صح) أو (خطأ) أمام كل عبارة:",type:"صح/خطأ",points:3,questions:["الصوم ركن من أركان الإسلام. ( ... )","الصدق من صفات المؤمن. ( ... )"]}]},
+ {id:"civic",name:"تربية مدنية",subject:"التربية المدنية",exercises:[
+   {title:"التمرين الأول: المعرفة",inst:"أجب عن الأسئلة:",type:"معرفة",points:4,questions:["ما واجبات التلميذ في المدرسة؟","اذكر ثلاثة حقوق للطفل."]},
+   {title:"التمرين الثاني: وضعية",inst:"اقرأ الوضعية ثم أجب:",type:"وضعية",points:3,questions:["رأيت زميلك يرمي النفايات في الساحة، ماذا تفعل؟"]},
+   {title:"التمرين الثالث: ربط",inst:"اربط كل عبارة بما يناسبها:",type:"ربط",points:3,questions:["احترام المعلم — ( ... )","المحافظة على المدرسة — ( ... )"]}]},
+ {id:"science",name:"تربية علمية",subject:"التربية العلمية والتكنولوجية",exercises:[
+   {title:"التمرين الأول: الملاحظة",inst:"أجب عن الأسئلة:",type:"ملاحظة",points:4,questions:["اذكر ثلاث حالات للماء في الطبيعة.","ما مصدر الضوء والحرارة على الأرض؟"]},
+   {title:"التمرين الثاني: التجربة",inst:"لاحظ ثم أكمل:",type:"تجربة",points:3,questions:["عند تسخين الماء يتحول إلى ...","عند تبريد الماء يتحول إلى ..."]},
+   {title:"التمرين الثالث: صح أو خطأ",inst:"ضع (صح) أو (خطأ):",type:"صح/خطأ",points:3,questions:["النبات يحتاج إلى الماء والضوء لينمو. ( ... )","الهواء مادة لا وزن لها. ( ... )"]}]},
+ {id:"french",name:"لغة فرنسية",subject:"اللغة الفرنسية",exercises:[
+   {title:"Exercice 1 : Compréhension",inst:"Lis le texte puis réponds :",type:"فهم",points:4,questions:["Quel est le titre du texte ?","Relève deux mots du texte."]},
+   {title:"Exercice 2 : Grammaire",inst:"Complète avec le mot qui convient :",type:"قواعد",points:3,questions:["Le chat ... (est / sont) noir.","Les enfants ... (joue / jouent) dans la cour."]},
+   {title:"Exercice 3 : Production",inst:"Écris trois phrases sur ton école :",type:"إنتاج",points:3,questions:["........................................................................","........................................................................"]}]},
+ {id:"english",name:"لغة إنجليزية",subject:"اللغة الإنجليزية",exercises:[
+   {title:"Exercise 1: Reading",inst:"Read and answer:",type:"فهم",points:4,questions:["What is your name?","How old are you?"]},
+   {title:"Exercise 2: Vocabulary",inst:"Complete:",type:"مفردات",points:3,questions:["A cat is an ... (animal / fruit)","The sun is ... (hot / cold)"]},
+   {title:"Exercise 3: Writing",inst:"Write three sentences about your family:",type:"كتابة",points:3,questions:["........................................................................","........................................................................"]}]},
+ {id:"history",name:"تاريخ وجغرافيا",subject:"التاريخ والجغرافيا",exercises:[
+   {title:"التمرين الأول: المعرفة",inst:"أجب عن الأسئلة:",type:"معرفة",points:4,questions:["متى اندلعت ثورة أول نوفمبر 1954؟","اذكر ثلاث ولايات جزائرية."]},
+   {title:"التمرين الثاني: الخريطة",inst:"أجب مستعينًا بالخريطة:",type:"خريطة",points:3,questions:["أين تقع ولاية خنشلة؟","ما عاصمة الجزائر؟"]},
+   {title:"التمرين الثالث: صح أو خطأ",inst:"ضع (صح) أو (خطأ):",type:"صح/خطأ",points:3,questions:["الجزائر أكبر دولة في إفريقيا. ( ... )","نوفمبر شهر الاستقلال. ( ... )"]}]}
+];
+const CONTEST_THEMES=[
+ {id:"teal",name:"فيروزي",bg:"linear-gradient(135deg,#0e7490,#0d9488)"},
+ {id:"violet",name:"بنفسجي",bg:"linear-gradient(135deg,#7c3aed,#2563eb)"},
+ {id:"rose",name:"وردي",bg:"linear-gradient(135deg,#be185d,#f59e0b)"},
+ {id:"green",name:"أخضر",bg:"linear-gradient(135deg,#15803d,#84cc16)"},
+ {id:"dark",name:"داكن",bg:"linear-gradient(135deg,#1e293b,#0f172a)"},
+ {id:"sunset",name:"غروب",bg:"linear-gradient(135deg,#b45309,#dc2626)"}
+];
+function blankExam(){return {id:uid(),title:"اختبار جديد",subject:"الرياضيات",level:"السنة الخامسة",term:"الفصل الأول",duration:60,total:10,date:new Date().toISOString().slice(0,10),note:"",showSchool:true,showName:true,showPoints:true,showFooter:true,fontSize:"13.5",exercises:[
+ {title:"التمرين الأول",inst:"أجب عن الأسئلة التالية:",type:"أسئلة",points:5,questions:["السؤال الأول: ................................................................","السؤال الثاني: ................................................................"]},
+ {title:"التمرين الثاني",inst:"ضع (صح) أو (خطأ) أمام كل عبارة:",type:"صح/خطأ",points:5,questions:["العبارة الأولى. ( ... )","العبارة الثانية. ( ... )"]}
+],createdAt:Date.now()};}
+function demoData(){return {
+ bank:[{id:uid(),title:"اختبار الفصل الأول في الرياضيات (مثال)",subject:"الرياضيات",level:"السنة الخامسة",term:"الفصل الأول",duration:60,total:10,date:"2026-12-06",note:"",showSchool:true,showName:true,showPoints:true,showFooter:true,fontSize:"13.5",createdAt:Date.now(),exercises:TEMPLATES[0].exercises.map(e=>({...e,questions:[...e.questions]}))},
+ {id:uid(),title:"اختبار الفصل الأول في اللغة العربية (مثال)",subject:"اللغة العربية",level:"السنة الخامسة",term:"الفصل الأول",duration:60,total:10,date:"2026-12-06",note:"",showSchool:true,showName:true,showPoints:true,showFooter:true,fontSize:"13.5",createdAt:Date.now(),exercises:TEMPLATES[1].exercises.map(e=>({...e,questions:[...e.questions]}))}],
+ contests:[{id:uid(),title:"مسابقة الرياضيات (مثال)",subject:"الرياضيات",level:"السنة الخامسة",seconds:20,theme:"teal",createdAt:Date.now(),results:[],questions:[
+   {q:"ما ناتج 7 × 8 ؟",opts:["54","56","48","64"],correct:1},
+   {q:"ما نصف العدد 100 ؟",opts:["25","40","50","60"],correct:2},
+   {q:"ما العدد الذي يلي 99 ؟",opts:["98","100","101","90"],correct:1}]}],
+ subjects:[...DEFAULT_SUBJECTS],
+ backups:[]
+};}
+let DB=null, exam=null, bulkSources=[], playState=null, playTimer=null;
+function loadDB(){
+ try{const raw=localStorage.getItem(LS_KEY); if(raw){DB=JSON.parse(raw); return;}}catch(e){}
+ DB=demoData(); saveDB();
+}
+function saveDB(){try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){}}
+let saveTimer=null;
+function autosave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveDB();makeBackup(false);renderStats();},1200);}
+function makeBackup(manual){
+ const snap={at:Date.now(),data:JSON.parse(JSON.stringify({bank:DB.bank,contests:DB.contests,subjects:DB.subjects}))};
+ DB.backups=DB.backups||[]; DB.backups.unshift(snap); DB.backups=DB.backups.slice(0,20); saveDB();
+ if(manual){toast("تم إنشاء نسخة احتياطية");renderBackups();renderStats();}
+}
+/* ================= الحسابات ================= */
+function getAccounts(){try{return JSON.parse(localStorage.getItem(LS_ACCOUNTS)||"[]");}catch(e){return [];}}
+function setAccounts(a){localStorage.setItem(LS_ACCOUNTS,JSON.stringify(a));}
+let authMode="login";
+function authTab(m){authMode=m;$("tab-login").classList.toggle("on",m==="login");$("tab-register").classList.toggle("on",m==="register");$("auth-name").style.display=m==="register"?"block":"none";$("auth-btn").textContent=m==="register"?"إنشاء الحساب":"دخول";$("auth-msg").textContent="";}
+function hash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return "h"+h;}
+function doAuth(){
+ const user=$("auth-user").value.trim(), pass=$("auth-pass").value;
+ if(!user||!pass){$("auth-msg").textContent="أدخل اسم المستخدم وكلمة المرور.";return;}
+ let accs=getAccounts();
+ if(authMode==="register"){
+   const name=$("auth-name").value.trim()||user;
+   if(accs.find(a=>a.user===user)){$("auth-msg").textContent="اسم المستخدم موجود من قبل.";return;}
+   const isFirst=accs.length===0;
+   accs.push({user,name,pass:hash(pass),first:isFirst,createdAt:Date.now()});
+   setAccounts(accs);
+   startSession({user,name,first:isFirst});
+ }else{
+   const a=accs.find(x=>x.user===user&&x.pass===hash(pass));
+   if(!a){$("auth-msg").textContent="بيانات الدخول غير صحيحة.";return;}
+   startSession(a);
+ }
+}
+function guestLogin(){startSession({user:"guest",name:"زائر",first:false,guest:true});}
+function startSession(a){
+ localStorage.setItem(LS_SESSION,JSON.stringify({user:a.user,name:a.name,first:!!a.first,guest:!!a.guest}));
+ $("auth-gate").style.display="none";$("app").style.display="block";
+ $("account-chip").textContent=a.guest?"زائر / بدون حساب":a.name;
+ $("settings-account").textContent=a.guest?"زائر / بدون حساب — يمكنك إنشاء حساب من شاشة الدخول":a.name+" ("+a.user+")";
+ initApp();
+}
+function logout(){localStorage.removeItem(LS_SESSION);location.reload();}
+function changePass(){
+ const accs=getAccounts();const s=JSON.parse(localStorage.getItem(LS_SESSION)||"{}");
+ const a=accs.find(x=>x.user===s.user); if(!a||s.guest){toast("هذه الميزة للحسابات المسجلة فقط");return;}
+ openModal('<h3>تغيير كلمة المرور</h3><div class="field"><label class="lbl">كلمة المرور الجديدة</label><input type="password" id="np"></div><button class="btn" onclick="doChangePass()">حفظ</button>');
+}
+function doChangePass(){
+ const v=$("np").value; if(v.length<4){toast("كلمة المرور قصيرة");return;}
+ const accs=getAccounts();const s=JSON.parse(localStorage.getItem(LS_SESSION)||"{}");
+ const a=accs.find(x=>x.user===s.user); a.pass=hash(v); setAccounts(accs); closeModal(); toast("تم تغيير كلمة المرور");
+}
+/* ================= التنقل ================= */
+const PAGES=[
+ {id:"dashboard",name:"لوحة القيادة",icon:"dashboard"},
+ {id:"studio",name:"استوديو الاختبارات",icon:"studio"},
+ {id:"bank",name:"بنك الاختبارات",icon:"bank"},
+ {id:"bulk",name:"التوليد الجماعي",icon:"bulk"},
+ {id:"contests",name:"المسابقات",icon:"contest"},
+ {id:"ai",name:"مساعد Gemini",icon:"ai"},
+ {id:"settings",name:"الإعدادات",icon:"settings"}
+];
+function buildNav(){
+ $("side-nav").innerHTML='<div class="sec">أقسام المنصة</div>'+PAGES.map(p=>'<button data-page="'+p.id+'" onclick="go(\''+p.id+'\')">'+icon(p.icon)+esc(p.name)+'</button>').join('');
+}
+function go(id){
+ document.querySelectorAll("section.page").forEach(s=>s.classList.remove("on"));
+ $("page-"+id).classList.add("on");
+ document.querySelectorAll("#side-nav button").forEach(b=>b.classList.toggle("on",b.dataset.page===id));
+ if(id==="bank")renderBank(); if(id==="contests")renderContests(); if(id==="settings")renderSettings(); if(id==="dashboard")renderStats();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+/* ================= الوضع الليلي ================= */
+function toggleTheme(){
+ const cur=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+ document.documentElement.setAttribute("data-theme",cur);
+ try{localStorage.setItem("ikhtibarat_theme",cur);}catch(e){}
+ paintThemeBtn();
+}
+function paintThemeBtn(){$("theme-btn").innerHTML=document.documentElement.getAttribute("data-theme")==="dark"?icon("sun"):icon("moon");}
+/* ================= الاستوديو ================= */
+function fillSubjects(){
+ const opts=DB.subjects.map(s=>'<option>'+esc(s)+'</option>').join('');
+ $("ex-subject").innerHTML=opts; $("ct-subject").innerHTML=opts;
+ $("bank-f-subject").innerHTML='<option value="">كل المواد</option>'+opts;
+ $("subjects-list").value=DB.subjects.join("\n");
+}
+function fillTemplates(){
+ $("templates-row").innerHTML=TEMPLATES.map(t=>'<button class="btn sm ghost" onclick="applyTemplate(\''+t.id+'\')">'+esc(t.name)+'</button>').join('');
+ $("bulk-template").innerHTML=TEMPLATES.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');
+}
+function applyTemplate(id){
+ const t=TEMPLATES.find(x=>x.id===id); if(!t)return;
+ exam.subject=t.subject; exam.title="اختبار "+exam.term+" في "+t.subject;
+ exam.exercises=t.exercises.map(e=>({...e,questions:[...e.questions]}));
+ exam.total=exam.exercises.reduce((a,e)=>a+ +e.points,0)||10;
+ loadExamToForm(); renderExercises(); renderPreview(); autosave(); toast("تم تطبيق قالب "+t.name);
+}
+function newExam(){exam=blankExam();loadExamToForm();renderExercises();renderPreview();autosave();}
+function loadExamToForm(){
+ $("ex-title").value=exam.title;$("ex-subject").value=exam.subject;$("ex-level").value=exam.level;
+ $("ex-term").value=exam.term;$("ex-duration").value=exam.duration;$("ex-total").value=exam.total;
+ $("ex-date").value=exam.date||"";$("ex-note").value=exam.note||"";
+ $("ex-show-school").checked=!!exam.showSchool;$("ex-show-name").checked=!!exam.showName;
+ $("ex-show-points").checked=!!exam.showPoints;$("ex-show-footer").checked=!!exam.showFooter;
+ $("ex-font").value=String(exam.fontSize||"13.5");
+}
+function syncExam(k,v){exam[k]=v;renderPreview();autosave();}
+function renderExercises(){
+ const box=$("exercises-list");
+ box.innerHTML=exam.exercises.map((e,i)=>'<div class="ex-card"><div class="ex-head"><span class="n">'+(i+1)+'</span>'+
+ '<input value="'+esc(e.title)+'" oninput="exam.exercises['+i+'].title=this.value;renderPreview();autosave()" style="flex:1;font-weight:800">'+
+ '<span class="chip">'+esc(e.type)+'</span></div>'+
+ '<div class="row" style="margin-top:10px"><input value="'+esc(e.inst)+'" placeholder="تعليمة التمرين" oninput="exam.exercises['+i+'].inst=this.value;renderPreview();autosave()">'+
+ '<input type="number" class="pts" style="width:90px;flex:none" value="'+e.points+'" min="0.5" max="20" step="0.5" oninput="exam.exercises['+i+'].points=+this.value||0;renderPreview();autosave()" title="النقاط"></div>'+
+ '<div style="margin-top:8px">'+e.questions.map((q,qi)=>'<div class="q-row"><input value="'+esc(q)+'" oninput="exam.exercises['+i+'].questions['+qi+']=this.value;renderPreview();autosave()"><button class="iconbtn" onclick="delQuestion('+i+','+qi+')" title="حذف السؤال">'+icon("trash","sm")+'</button></div>').join('')+'</div>'+
+ '<div class="row"><button class="btn sm ghost" onclick="addQuestion('+i+')">إضافة سؤال</button>'+
+ '<button class="btn sm ghost" onclick="aiSuggestForExercise('+i+')">اقتراح ذكي</button>'+
+ '<button class="btn sm ghost" onclick="moveExercise('+i+',-1)">أعلى</button>'+
+ '<button class="btn sm ghost" onclick="moveExercise('+i+',1)">أسفل</button>'+
+ '<button class="btn sm ghost" onclick="dupExercise('+i+')">نسخ</button>'+
+ '<button class="btn sm danger" onclick="delExercise('+i+')">حذف التمرين</button></div></div>').join('');
+}
+function addExercise(){exam.exercises.push({title:"التمرين "+(exam.exercises.length+1),inst:"أجب عن الأسئلة التالية:",type:"أسئلة",points:2,questions:["السؤال الأول: ................................................................"]});renderExercises();renderPreview();autosave();}
+function delExercise(i){confirmDlg("حذف هذا التمرين؟",()=>{exam.exercises.splice(i,1);renderExercises();renderPreview();autosave();});}
+function dupExercise(i){exam.exercises.splice(i+1,0,JSON.parse(JSON.stringify(exam.exercises[i])));renderExercises();renderPreview();autosave();}
+function moveExercise(i,d){const j=i+d;if(j<0||j>=exam.exercises.length)return;const t=exam.exercises[i];exam.exercises[i]=exam.exercises[j];exam.exercises[j]=t;renderExercises();renderPreview();autosave();}
+function addQuestion(i){exam.exercises[i].questions.push("سؤال جديد: ................................................................");renderExercises();renderPreview();autosave();}
+function delQuestion(i,qi){exam.exercises[i].questions.splice(qi,1);renderExercises();renderPreview();autosave();}
+/* ---- المعاينة والطباعة ---- */
+function examHTML(){
+ const e=exam;
+ let h='<div class="ph">';
+ h+= e.showSchool? '<div class="r">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة التربية الوطنية<br>مديرية التربية لولاية خنشلة</div><div class="l">مدرسة 08 ماي 45 أولاد رشاش<br>السنة الدراسية: 2026 / 2027<br>'+esc(e.term)+'</div>' : '<div></div><div></div>';
+ h+='</div>';
+ h+='<h1 class="pt">'+esc(e.title||"اختبار")+'</h1>';
+ h+='<div class="meta">'+esc(e.subject)+' &nbsp;•&nbsp; '+esc(e.level)+' &nbsp;•&nbsp; المدة: '+esc(e.duration)+' دقيقة &nbsp;•&nbsp; المجموع: '+esc(e.total)+' / 10</div>';
+ if(e.showName)h+='<div class="pinfo"><span>اسم التلميذ(ة) ولقبه: ................................................</span><span>القسم: ............</span><span>التاريخ: '+esc(e.date||".... / .... / ........")+'</span></div>';
+ if(e.note)h+='<p style="font-weight:700;margin:0 0 10px">تعليمة عامة: '+esc(e.note)+'</p>';
+ e.exercises.forEach((ex,i)=>{
+   h+='<div class="ex"><h3>'+esc(ex.title)+(e.showPoints?' <span class="pts">('+ex.points+' نقاط)</span>':'')+'</h3>';
+   if(ex.inst)h+='<div class="inst">'+esc(ex.inst)+'</div>';
+   ex.questions.forEach(q=>{
+     if(q.trim().endsWith("........")||q.includes("...."))h+='<div class="qq">'+esc(q)+'</div>';
+     else h+='<div class="qq">'+esc(q)+'</div><div class="ans-line"></div>';
+   });
+   h+='</div>';
+ });
+ if(e.showFooter)h+='<div class="pf"><span>بالتوفيق والنجاح</span><span>الأستاذ غلوج يوسف</span><span>الصفحة 1</span></div>';
+ return h;
+}
+function renderPreview(){
+ const page=$("a4-page");
+ page.innerHTML=examHTML();
+ page.style.fontSize=(exam.fontSize||"13.5")+"px";
+}
+function fitPrint(mode){
+ const page=$("a4-page");
+ page.classList.toggle("a5",mode==="a5");
+ page.style.transform="";page.style.fontSize=(exam.fontSize||"13.5")+"px";
+ const targetH=mode==="a5"?794:1122; // px approx for A5/A4 printable height at 96dpi
+ let fs=parseFloat(exam.fontSize||"13.5");
+ let guard=0;
+ while(page.scrollHeight>targetH && fs>8 && guard<40){fs-=0.5;page.style.fontSize=fs+"px";guard++;}
+}
+function printExam(mode){
+ fitPrint(mode);
+ setTimeout(()=>{window.print();setTimeout(()=>{renderPreview();},400);},150);
+}
+/* ================= البنك ================= */
+function saveToBank(){
+ if(!exam.title.trim()){toast("أدخل عنوان الاختبار أولًا");return;}
+ const copy=JSON.parse(JSON.stringify(exam)); copy.id=uid(); copy.createdAt=Date.now();
+ DB.bank.unshift(copy); saveDB(); makeBackup(false); renderStats();
+ toast("تم حفظ الاختبار في البنك");
+}
+function renderBank(){
+ const q=($("bank-search").value||"").trim(), lv=$("bank-f-level").value, sb=$("bank-f-subject").value, tm=$("bank-f-term").value;
+ const list=DB.bank.filter(b=>(!q||(b.title+b.subject).includes(q))&&(!lv||b.level===lv)&&(!sb||b.subject===sb)&&(!tm||b.term===tm));
+ $("bank-count").textContent="العدد: "+list.length+" / "+DB.bank.length;
+ $("bank-list").innerHTML=list.length?list.map(b=>'<div class="list-item"><div class="grow"><div class="t">'+esc(b.title)+'</div><div class="m">'+esc(b.subject)+' • '+esc(b.level)+' • '+esc(b.term)+' • '+b.exercises.length+' تمارين • '+esc(b.date||"")+'</div></div>'+
+ '<button class="btn sm" onclick="openBank(\''+b.id+'\')">فتح</button>'+
+ '<button class="btn sm ghost" onclick="dupBank(\''+b.id+'\')">نسخ</button>'+
+ '<button class="btn sm ghost" onclick="printBank(\''+b.id+'\')">طباعة</button>'+
+ '<button class="btn sm danger" onclick="delBank(\''+b.id+'\')">حذف</button></div>').join(''):'<div class="card"><div class="empty">لا اختبارات مطابقة — أنشئ اختبارًا من الاستوديو واحفظه هنا.</div></div>';
+}
+function openBank(id){const b=DB.bank.find(x=>x.id===id);if(!b)return;exam=JSON.parse(JSON.stringify(b));loadExamToForm();renderExercises();renderPreview();go("studio");toast("تم فتح الاختبار في الاستوديو");}
+function dupBank(id){const b=DB.bank.find(x=>x.id===id);if(!b)return;const c=JSON.parse(JSON.stringify(b));c.id=uid();c.title=c.title+" (نسخة)";c.createdAt=Date.now();DB.bank.unshift(c);saveDB();renderBank();renderStats();toast("تم نسخ الاختبار");}
+function delBank(id){confirmDlg("حذف هذا الاختبار من البنك؟",()=>{DB.bank=DB.bank.filter(x=>x.id!==id);saveDB();renderBank();renderStats();});}
+function printBank(id){openBank(id);setTimeout(()=>printExam("a4"),300);}
+function exportBank(){downloadFile("bank-ikhtibarat.json",JSON.stringify(DB.bank,null,2));}
+function importBank(ev){
+ const f=ev.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{try{const arr=JSON.parse(r.result);if(Array.isArray(arr)){DB.bank=arr.concat(DB.bank);saveDB();renderBank();renderStats();toast("تم استيراد "+arr.length+" اختبارًا");}else toast("ملف غير صالح");}catch(e){toast("تعذر قراءة الملف");}};
+ r.readAsText(f);ev.target.value="";
+}
+function downloadFile(name,content,type){
+ const blob=new Blob([content],{type:type||"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+/* ================= التوليد الجماعي ================= */
+function handleBulkFiles(ev){
+ const files=[...ev.target.files];
+ files.forEach(f=>{
+   const ext=(f.name.split(".").pop()||"").toLowerCase();
+   if(["txt","md","csv","json"].includes(ext)){
+     const r=new FileReader();
+     r.onload=()=>{bulkSources.push({id:uid(),name:f.name,content:String(r.result),status:"جاهز للقراءة"});renderBulk();};
+     r.readAsText(f);
+   }else{
+     bulkSources.push({id:uid(),name:f.name,content:"",status:"ملف "+ext.toUpperCase()+" — الصق محتواه يدويًا في خانة النص ثم اربطه",needsPaste:true});
+     renderBulk();
+   }
+ });
+ ev.target.value="";
+}
+function addPasteSource(){
+ const t=$("bulk-paste").value.trim(); if(!t){toast("الصق نصًا أولًا");return;}
+ bulkSources.push({id:uid(),name:"نص ملصوق "+(bulkSources.length+1),content:t,status:"جاهز للقراءة"});
+ $("bulk-paste").value=""; renderBulk();
+}
+function renderBulk(){
+ $("bulk-list").innerHTML=bulkSources.length?bulkSources.map((s,i)=>'<div class="list-item"><div class="grow"><div class="t">'+esc(s.name)+'</div><div class="m">'+esc(s.status)+' • '+(s.content?s.content.length+" حرف":"بدون محتوى")+'</div></div>'+
+ '<button class="btn sm ghost" onclick="pasteForBulk('+i+')">لصق/تعديل المحتوى</button>'+
+ '<button class="btn sm" onclick="generateOneBulk('+i+')">توليد اختبار</button>'+
+ '<button class="btn sm danger" onclick="bulkSources.splice('+i+',1);renderBulk()">حذف</button></div>').join(''):'<div class="empty">لا مصادر بعد — ارفع ملفات أو الصق نصًا.</div>';
+ $("bulk-status").textContent=bulkSources.length?("عدد المصادر: "+bulkSources.length+" — اختر القالب ثم اضغط «توليد الكل»."):"";
+}
+function pasteForBulk(i){
+ openModal('<h3>محتوى المصدر: '+esc(bulkSources[i].name)+'</h3><textarea id="bulk-edit" rows="8">'+esc(bulkSources[i].content)+'</textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="bulkSources['+i+'].content=document.getElementById(\'bulk-edit\').value;bulkSources['+i+'].status=\'جاهز للقراءة\';closeModal();renderBulk()">حفظ المحتوى</button></div>');
+}
+function examFromSource(s,tpl){
+ const lines=(s.content||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ const qs=lines.slice(0,6).map(l=>l.length>90?l.slice(0,90)+" ...":l);
+ const ex=JSON.parse(JSON.stringify(tpl));
+ ex.id=uid(); ex.title="اختبار "+tpl.subject+" — من: "+s.name.slice(0,40); ex.subject=tpl.subject;
+ ex.exercises=tpl.exercises.map(e=>({...e,questions:[...e.questions]}));
+ if(qs.length>=2){ex.exercises[0].questions=qs.slice(0,3).map(q=>"أجب عن السؤال التالي: "+q);ex.exercises[0].inst="انطلاقًا من النص/الدرس المرفق:";}
+ ex.createdAt=Date.now(); return ex;
+}
+function generateOneBulk(i){
+ const s=bulkSources[i]; if(!s.content){toast("هذا المصدر بلا محتوى — الصق محتواه أولًا");return;}
+ const tpl=TEMPLATES.find(t=>t.id===$("bulk-template").value)||TEMPLATES[0];
+ const ex=examFromSource(s,tpl); DB.bank.unshift(ex); s.status="تم التوليد وحُفظ في البنك";
+ saveDB(); renderBulk(); renderStats(); toast("تم توليد اختبار من "+s.name);
+}
+function generateAllBulk(){
+ let n=0; const tpl=TEMPLATES.find(t=>t.id===$("bulk-template").value)||TEMPLATES[0];
+ bulkSources.forEach(s=>{if(s.content){DB.bank.unshift(examFromSource(s,tpl));s.status="تم التوليد وحُفظ في البنك";n++;}});
+ saveDB(); renderBulk(); renderStats(); toast(n?("تم توليد "+n+" اختبارًا وحفظها في البنك"):"لا مصادر جاهزة — الصق المحتوى أولًا");
+}
+/* ================= المسابقات ================= */
+let contestTheme="teal";
+function renderContestForm(){
+ $("ct-themes").innerHTML=CONTEST_THEMES.map(t=>'<button style="background:'+t.bg+'" class="'+(contestTheme===t.id?"on":"")+'" title="'+esc(t.name)+'" onclick="contestTheme=\''+t.id+'\';renderContestForm()"></button>').join('');
+ if(!$("ct-questions").dataset.init){$("ct-questions").dataset.init="1";addContestQ();addContestQ();}
+}
+function addContestQ(q){
+ const box=$("ct-questions"); const i=box.children.length;
+ const d=document.createElement("div"); d.className="ex-card";
+ d.innerHTML='<div class="ex-head"><span class="n">'+(i+1)+'</span><input placeholder="نص السؤال" value="'+esc(q?q.q:"")+'" class="cq-q" style="flex:1;font-weight:800"></div>'+
+ '<div class="grid g2" style="margin-top:10px">'+[0,1,2,3].map(k=>'<label style="display:flex;gap:6px;align-items:center"><input type="radio" name="cq-correct-'+i+'" class="cq-c" value="'+k+'" '+(q&&q.correct===k?"checked":"")+' style="width:auto"><input class="cq-o" placeholder="الاختيار '+(k+1)+'" value="'+esc(q?q.opts[k]||"":"")+'"></label>').join('')+'</div>'+
+ '<div class="row" style="margin-top:8px"><button class="btn sm danger" onclick="this.closest(\'.ex-card\').remove()">حذف السؤال</button></div>';
+ box.appendChild(d);
+}
+function readContestForm(){
+ const qs=[...document.querySelectorAll("#ct-questions .ex-card")].map(card=>{
+   const q=card.querySelector(".cq-q").value.trim();
+   const opts=[...card.querySelectorAll(".cq-o")].map(o=>o.value.trim());
+   const c=card.querySelector(".cq-c:checked"); 
+   return {q,opts,correct:c?+c.value:0};
+ }).filter(x=>x.q&&x.opts.filter(Boolean).length>=2);
+ return {id:uid(),title:$("ct-title").value.trim()||"مسابقة بدون عنوان",subject:$("ct-subject").value,level:$("ct-level").value,seconds:+$("ct-seconds").value||20,theme:contestTheme,createdAt:Date.now(),results:[],questions:qs};
+}
+function currentContestDraft(){return readContestForm();}
+function saveContest(){
+ const c=readContestForm();
+ if(!c.questions.length){toast("أضف سؤالًا واحدًا على الأقل باختيارين");return;}
+ DB.contests.unshift(c); saveDB(); renderContests(); renderStats(); toast("تم حفظ المسابقة");
+}
+function renderContests(){
+ $("contests-list").innerHTML=DB.contests.length?DB.contests.map(c=>{
+   const best=c.results.length?Math.max(...c.results.map(r=>r.score)):null;
+   const avg=c.results.length?(c.results.reduce((a,r)=>a+r.score,0)/c.results.length).toFixed(1):null;
+   return '<div class="list-item"><div class="grow"><div class="t">'+esc(c.title)+'</div><div class="m">'+esc(c.subject)+' • '+esc(c.level)+' • '+c.questions.length+' أسئلة • '+c.seconds+' ث/سؤال • محاولات: '+(c.results.length||0)+(best!==null?' • أفضل نتيجة: '+best+'/'+c.questions.length+' • المتوسط: '+avg:"")+'</div></div>'+
+   '<button class="btn sm ok" onclick="playContest(DB.contests.find(x=>x.id===\''+c.id+'\'))">تشغيل</button>'+
+   '<button class="btn sm ghost" onclick="editContest(\''+c.id+'\')">تعديل</button>'+
+   '<button class="btn sm danger" onclick="delContest(\''+c.id+'\')">حذف</button></div>';
+ }).join(''):'<div class="empty">لا مسابقات بعد — أنشئ مسابقتك الأولى أعلاه.</div>';
+}
+function editContest(id){
+ const c=DB.contests.find(x=>x.id===id); if(!c)return;
+ $("ct-title").value=c.title;$("ct-subject").value=c.subject;$("ct-level").value=c.level;
+ $("ct-seconds").value=c.seconds;contestTheme=c.theme;
+ $("ct-questions").innerHTML="";$("ct-questions").dataset.init="1";
+ c.questions.forEach(q=>addContestQ(q)); renderContestForm();
+ document.querySelector("#page-contests").scrollIntoView(); toast("تم تحميل المسابقة للتعديل — احفظها بعد التعديل");
+}
+function delContest(id){confirmDlg("حذف هذه المسابقة؟",()=>{DB.contests=DB.contests.filter(x=>x.id!==id);saveDB();renderContests();renderStats();});}
+/* ---- تشغيل المسابقة ---- */
+function playContest(c){
+ if(!c||!c.questions.length){toast("لا أسئلة في هذه المسابقة");return;}
+ stopPlay();
+ const theme=CONTEST_THEMES.find(t=>t.id===c.theme)||CONTEST_THEMES[0];
+ playState={c,idx:0,score:0,left:c.seconds,answered:false};
+ $("play-card").style.display="block";$("play-card").style.background=theme.bg;$("play-card").style.color="#fff";
+ $("play-card").querySelectorAll("h2,.sub").forEach(el=>el.style.color="#fff");
+ $("play-title").textContent=c.title; $("play-result").innerHTML=""; $("play-next").style.display="none";
+ showPlayQ(); $("play-card").scrollIntoView({behavior:"smooth"});
+}
+function showPlayQ(){
+ const p=playState; if(!p)return;
+ const q=p.c.questions[p.idx]; p.left=p.c.seconds; p.answered=false;
+ $("play-count").textContent="السؤال "+(p.idx+1)+" من "+p.c.questions.length+" • النقاط: "+p.score;
+ $("play-q").textContent=q.q;
+ $("play-opts").innerHTML=q.opts.map((o,i)=>'<button class="opt" style="color:var(--text)" onclick="answerPlay('+i+')">'+esc(o)+'</button>').join('');
+ $("play-next").style.display="none";
+ $("play-bar").style.width=((p.idx)/p.c.questions.length*100)+"%";
+ clearInterval(playTimer);
+ playTimer=setInterval(()=>{
+   p.left--; $("play-timer").textContent=p.left+" ث";
+   if(p.left<=0){clearInterval(playTimer);revealPlay(-1);}
+ },1000);
+ $("play-timer").textContent=p.left+" ث";
+}
+function answerPlay(i){if(!playState||playState.answered)return;revealPlay(i);}
+function revealPlay(i){
+ const p=playState; if(!p||p.answered)return; p.answered=true; clearInterval(playTimer);
+ const q=p.c.questions[p.idx];
+ const correct=i===q.correct;
+ if(correct)p.score++;
+ [...document.querySelectorAll("#play-opts .opt")].forEach((b,bi)=>{
+   if(bi===q.correct)b.classList.add("right"); else if(bi===i)b.classList.add("wrong"); b.disabled=true;
+ });
+ $("play-count").textContent=(correct?"إجابة صحيحة!":"إجابة غير صحيحة — الصحيح: "+q.opts[q.correct])+" • النقاط: "+p.score;
+ $("play-next").style.display="inline-flex";
+ $("play-bar").style.width(((p.idx+1)/p.c.questions.length*100)+"%");
+}
+function nextPlayQ(){
+ const p=playState; if(!p)return;
+ if(p.idx+1>=p.c.questions.length){finishPlay();return;}
+ p.idx++; showPlayQ();
+}
+function finishPlay(){
+ const p=playState; clearInterval(playTimer);
+ const total=p.c.questions.length, pct=Math.round(p.score/total*100);
+ $("play-q").textContent="انتهت المسابقة!";
+ $("play-opts").innerHTML="";
+ $("play-timer").textContent=p.score+" / "+total;
+ $("play-count").textContent="النسبة: "+pct+"% — "+(pct>=80?"ممتاز!":pct>=50?"جيد، واصل التقدم":"حاول مرة أخرى، ستنجح");
+ $("play-next").style.display="none";
+ $("play-result").innerHTML='<div style="margin-top:12px;text-align:center"><button class="btn" onclick="savePlayResult()">حفظ النتيجة في الإحصاءات</button> <button class="btn ghost" style="color:#fff;border-color:#fff" onclick="playContest(playState.c)">إعادة اللعب</button></div>';
+}
+function savePlayResult(){
+ const p=playState; if(!p)return;
+ const c=DB.contests.find(x=>x.id===p.c.id);
+ if(c){c.results.push({score:p.score,total:p.c.questions.length,at:Date.now()});saveDB();renderContests();renderStats();}
+ toast("تم حفظ النتيجة"); $("play-result").innerHTML="";
+}
+function stopPlay(){clearInterval(playTimer);playState=null;const pc=$("play-card");if(pc)pc.style.display="none";}
+/* ================= Gemini ================= */
+const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite"];
+function getAiKey(){try{return localStorage.getItem(LS_AIKEY)||"";}catch(e){return "";}}
+function saveAiKey(){const k=$("ai-key").value.trim();if(!k){toast("أدخل المفتاح أولًا");return;}try{localStorage.setItem(LS_AIKEY,k);}catch(e){}$("ai-key-status").textContent="تم حفظ المفتاح على هذا الجهاز فقط.";toast("تم حفظ المفتاح");}
+async function geminiCall(prompt){
+ const key=getAiKey();
+ if(!key)throw new Error("لا يوجد مفتاح — أدخل مفتاح Gemini في الأعلى واحفظه.");
+ let lastErr=null;
+ for(const model of GEMINI_MODELS){
+   try{
+     const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),30000);
+     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+       method:"POST",signal:ctrl.signal,
+       headers:{"Content-Type":"application/json","x-goog-api-key":key},
+       body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+     });
+     clearTimeout(to);
+     if(!res.ok){lastErr=new Error("النموذج "+model+" رد بالرمز "+res.status);if([404,429,500,502,503].includes(res.status))continue;throw lastErr;}
+     const data=await res.json();
+     const txt=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts||[]).map(p=>p.text||"").join("");
+     if(!txt)throw new Error("رد فارغ من النموذج");
+     return txt;
+   }catch(e){lastErr=e;if(e.name==="AbortError")lastErr=new Error("انتهت المهلة (30 ثانية) — أعد المحاولة.");}
+ }
+ throw lastErr||new Error("تعذر الاتصال بـ Gemini");
+}
+async function testAiKey(){
+ $("ai-key-status").textContent="جارٍ اختبار الاتصال...";
+ try{const t=await geminiCall("أجب بكلمة واحدة فقط: متصل");$("ai-key-status").textContent="الاتصال يعمل — رد النموذج: "+t.slice(0,80);toast("الاتصال بـ Gemini يعمل");}
+ catch(e){$("ai-key-status").textContent="فشل الاختبار: "+e.message;}
+}
+async function aiGenerateExam(){
+ const p=$("ai-prompt").value.trim();
+ if(!p){toast("اكتب وصف الاختبار المطلوب أولًا");go("ai");return;}
+ $("ai-out").textContent="جارٍ التوليد...";
+ try{
+   const txt=await geminiCall("أنت مساعد معلم ابتدائي جزائري. ولّد اختبارًا من الوصف التالي، بصيغة JSON فقط بهذا الشكل: {\"title\":\"...\",\"subject\":\"...\",\"level\":\"...\",\"exercises\":[{\"title\":\"...\",\"inst\":\"...\",\"type\":\"...\",\"points\":3,\"questions\":[\"...\",\"...\"]}]}. الوصف: "+p);
+   $("ai-out").textContent=txt;
+   const m=txt.match(/\{[\s\S]*\}/);
+   if(m){const obj=JSON.parse(m[0]);
+     exam=Object.assign(blankExam(),obj,{id:uid(),createdAt:Date.now(),duration:exam.duration,term:exam.term,date:exam.date,showSchool:true,showName:true,showPoints:true,showFooter:true,fontSize:"13.5"});
+     loadExamToForm();renderExercises();renderPreview();go("studio");toast("تم توليد الاختبار في الاستوديو");
+   }else toast("وصل الرد لكن لم يُفهم كاختبار — انسخ الرد من الأسفل");
+ }catch(e){$("ai-out").textContent="تعذر التوليد: "+e.message;}
+}
+async function aiReviewExam(){
+ $("ai-out").textContent="جارٍ مراجعة الاختبار الحالي..."; go("ai");
+ try{
+   const txt=await geminiCall("راجع هذا الاختبار للتعليم الابتدائي الجزائري، واذكر: مدى ملاءمة الأسئلة للمستوى، الأخطاء اللغوية أو العلمية إن وجدت، وتوزيع النقاط، واقتراحات تحسين مختصرة. الاختبار:\n"+JSON.stringify(exam));
+   $("ai-out").textContent=txt;
+ }catch(e){$("ai-out").textContent="تعذرت المراجعة: "+e.message;}
+}
+async function aiSuggestExercise(){
+ const prompt="اقترح تمرينًا واحدًا جديدًا مناسبًا لاختبار "+(exam.subject||"")+" مستوى "+(exam.level||"")+"، يتضمن العنوان والتعليمة و3 أسئلة ونقاطه. أجب بصيغة JSON فقط: {\"title\":\"...\",\"inst\":\"...\",\"type\":\"...\",\"points\":2,\"questions\":[\"...\",\"...\",\"...\"]}";
+ $("ai-out").textContent="جارٍ اقتراح تمرين...";
+ try{
+   const txt=await geminiCall(prompt);
+   const m=txt.match(/\{[\s\S]*\}/);
+   if(m){const obj=JSON.parse(m[0]);exam.exercises.push(obj);renderExercises();renderPreview();autosave();$("ai-out").textContent="تمت إضافة التمرين المقترح إلى الاستوديو:\n"+obj.title;toast("تمت إضافة تمرين مقترح");}
+   else $("ai-out").textContent=txt;
+ }catch(e){$("ai-out").textContent="تعذر الاقتراح: "+e.message;}
+}
+async function aiSuggestForExercise(i){
+ const e=exam.exercises[i]; if(!e)return;
+ $("ai-out").textContent="جارٍ اقتراح أسئلة للتمرين «"+e.title+"»..."; go("ai");
+ try{
+   const txt=await geminiCall("اقترح 3 أسئلة إضافية مناسبة لهذا التمرين في اختبار "+exam.subject+" مستوى "+exam.level+": العنوان: "+e.title+"، التعليمة: "+e.inst+". أجب بقائمة أسئلة فقط، سؤال في كل سطر.");
+   $("ai-out").textContent=txt;
+   const lines=txt.split("\n").map(s=>s.replace(/^[\d\-\.\•\s]+/,"").trim()).filter(s=>s.length>3);
+   if(lines.length){lines.slice(0,3).forEach(q=>e.questions.push(q));renderExercises();renderPreview();autosave();toast("أُضيفت أسئلة مقترحة للتمرين");}
+ }catch(err){$("ai-out").textContent="تعذر الاقتراح: "+err.message;}
+}
+function aiContestQuestions(){
+ const subj=$("ct-subject").value, lv=$("ct-level").value;
+ $("ai-out").textContent="جارٍ توليد أسئلة مسابقة..."; 
+ geminiCall("ولّد 5 أسئلة اختيار من متعدد في "+subj+" مستوى "+lv+" للتعليم الابتدائي الجزائري. أجب بصيغة JSON فقط: [{\"q\":\"...\",\"opts\":[\"...\",\"...\",\"...\",\"...\"],\"correct\":0}]").then(txt=>{
+   $("ai-out").textContent=txt;
+   const m=txt.match(/\[[\s\S]*\]/);
+   if(m){const arr=JSON.parse(m[0]);$("ct-questions").innerHTML="";$("ct-questions").dataset.init="1";arr.forEach(q=>addContestQ(q));toast("تم توليد أسئلة المسابقة");go("contests");}
+ }).catch(e=>{$("ai-out").textContent="تعذر التوليد: "+e.message;});
+}
+/* ================= الإعدادات والنسخ ================= */
+function saveSubjects(){
+ const list=$("subjects-list").value.split("\n").map(s=>s.trim()).filter(Boolean);
+ if(!list.length){toast("القائمة فارغة");return;}
+ DB.subjects=list; saveDB(); fillSubjects(); toast("تم حفظ قائمة المواد");
+}
+function resetSubjects(){DB.subjects=[...DEFAULT_SUBJECTS];saveDB();fillSubjects();toast("تمت استعادة القائمة الافتراضية");}
+function renderBackups(){
+ $("backup-list").innerHTML=(DB.backups||[]).length?(DB.backups||[]).map((b,i)=>'<div class="list-item"><div class="grow"><div class="t">نسخة '+new Date(b.at).toLocaleString("ar-DZ")+'</div><div class="m">'+b.data.bank.length+' اختبارًا • '+b.data.contests.length+' مسابقة</div></div><button class="btn sm" onclick="restoreBackup('+i+')">استعادة</button></div>').join(''):'<div class="empty">لا نسخ احتياطية بعد.</div>';
+}
+function restoreBackup(i){
+ const b=DB.backups[i]; if(!b)return;
+ confirmDlg("استعادة هذه النسخة؟ ستستبدل البنك والمسابقات الحاليين.",()=>{
+ DB.bank=JSON.parse(JSON.stringify(b.data.bank));DB.contests=JSON.parse(JSON.stringify(b.data.contests));DB.subjects=JSON.parse(JSON.stringify(b.data.subjects));
+ saveDB();fillSubjects();renderBank();renderContests();renderStats();toast("تمت الاستعادة");});
+}
+function exportBackup(){
+ const data={app:"منصة الاختبارات – غلوج يوسف",exportedAt:new Date().toISOString(),bank:DB.bank,contests:DB.contests,subjects:DB.subjects,backups:DB.backups};
+ downloadFile("backup-ikhtibarat-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(data,null,2));
+ toast("تم تصدير النسخة الاحتياطية (بدون مفتاح Gemini)");
+}
+function importBackup(ev){
+ const f=ev.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);
+   if(d.bank)DB.bank=d.bank; if(d.contests)DB.contests=d.contests; if(d.subjects)DB.subjects=d.subjects;
+   saveDB();fillSubjects();renderBank();renderContests();renderStats();renderBackups();toast("تم استيراد النسخة الاحتياطية");
+ }catch(e){toast("تعذر قراءة ملف النسخة");}};
+ r.readAsText(f);ev.target.value="";
+}
+function resetAll(){
+ confirmDlg("مسح كل البيانات (البنك والمسابقات والإعدادات) والبدء من جديد؟",()=>{
+ localStorage.removeItem(LS_KEY);loadDB();exam=blankExam();loadExamToForm();renderExercises();renderPreview();fillSubjects();renderBank();renderContests();renderStats();renderBackups();toast("تمت إعادة التعيين");});
+}
+function renderSettings(){renderBackups();}
+function renderStats(){
+ $("st-bank").textContent=DB.bank.length;
+ $("st-contests").textContent=DB.contests.length;
+ $("st-ex").textContent=exam?exam.exercises.length:0;
+ $("st-bk").textContent=(DB.backups||[]).length;
+ const recent=DB.bank.slice(0,5);
+ $("dash-recent").innerHTML=recent.length?recent.map(b=>'<div class="list-item"><div class="grow"><div class="t">'+esc(b.title)+'</div><div class="m">'+esc(b.subject)+' • '+esc(b.level)+' • '+esc(b.term)+'</div></div><button class="btn sm" onclick="openBank(\''+b.id+'\')">فتح</button></div>').join(''):'<div class="empty">لا اختبارات محفوظة بعد.</div>';
+}
+function downloadHTML(){
+ const html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+ downloadFile("manassa-ikhtibarat-ghloudj-youssef.html",html,"text/html");
+ toast("تم تنزيل نسخة HTML من المنصة");
+}
+/* ================= نوافذ ================= */
+let _confirmCb=null;
+function confirmDlg(msg,cb){_confirmCb=cb;$("modal-box").innerHTML='<p style="font-weight:700;margin:0 0 4px">'+msg+'</p><div style="display:flex;gap:8px;justify-content:flex-start;margin-top:14px"><button class="btn danger" onclick="confirmYes()">تأكيد</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>';$("modal").classList.add("open");}
+function confirmYes(){closeModal();if(_confirmCb){const cb=_confirmCb;_confirmCb=null;cb();}}
+function openModal(html){$("modal-box").innerHTML=html+'<div style="text-align:left;margin-top:12px"><button class="btn ghost" onclick="closeModal()">إغلاق</button></div>';$("modal").classList.add("open");}
+function closeModal(){$("modal").classList.remove("open");}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
+/* ================= بدء التشغيل ================= */
+function initApp(){
+ buildNav(); loadDB(); exam=blankExam();
+ const savedTheme=(()=>{try{return localStorage.getItem("ikhtibarat_theme");}catch(e){return null;}})();
+ if(savedTheme)document.documentElement.setAttribute("data-theme",savedTheme);
+ paintThemeBtn();
+ fillSubjects(); fillTemplates(); loadExamToForm(); renderExercises(); renderPreview();
+ renderBank(); renderContests(); renderStats(); renderContestForm(); renderBulk(); renderBackups();
+ const k=getAiKey(); if(k){$("ai-key").value=k;$("ai-key-status").textContent="يوجد مفتاح محفوظ على هذا الجهاز.";}
+ $("ex-date").value=exam.date;
+}
+(function boot(){
+ const s=(()=>{try{return JSON.parse(localStorage.getItem(LS_SESSION)||"null");}catch(e){return null;}})();
+ if(s&&s.name){$("auth-gate").style.display="none";$("app").style.display="block";
+   $("account-chip").textContent=s.guest?"زائر / بدون حساب":s.name;
+   $("settings-account").textContent=s.guest?"زائر / بدون حساب — يمكنك إنشاء حساب من شاشة الدخول":s.name+" ("+s.user+")";
+   initApp();
+ }
+})();
+</script>
+</body>
+</html>
